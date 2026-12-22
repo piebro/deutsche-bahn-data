@@ -16,6 +16,16 @@
         </nav>
     </div>
 </header>
+<div class="data-notice" id="data-notice" role="note">
+    <strong>Hinweis:</strong> Im Dezember 2026 (vor allem 1.&ndash;16. Dezember) fehlen die Daten einiger Stunden, weil die Datenabfrage auf GitHub Actions unzuverl&auml;ssig lief. Statistiken f&uuml;r diesen Zeitraum k&ouml;nnen daher leicht verzerrt sein.
+    <a href="https://github.com/piebro/deutsche-bahn-data#missing-data">Details</a>
+</div>
+<script>
+    // Banner is shown for three months (until 2027-03-22).
+    if (new Date() >= new Date('2027-03-22T00:00:00+01:00')) {
+        document.getElementById('data-notice').remove();
+    }
+</script>
 <script>
     document.querySelector('.hamburger-button').addEventListener('click', function() {
         const menu = document.querySelector('.dropdown-menu');

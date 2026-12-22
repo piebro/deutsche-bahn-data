@@ -23,6 +23,8 @@ All timestamps in the raw, parsed, and processed datasets are in German local ti
 
 ## Changelog
 
+- **2026-12**: Many hours between 2026-12-01 and 2026-12-16 are missing because GitHub delayed or skipped most scheduled runs of the fetch workflow (see the [Missing data](#missing-data) section). The fetch workflow is now additionally triggered by an external cron service via `workflow_dispatch`. A banner on the statistics website points out the incomplete data until 2027-03-22.
+
 - **2026-10**: Split monthly processing into an XML parsing stage and a stop-table building stage. Parsed plan and change snapshots are now published in `monthly_processed_data_plan` and `monthly_processed_data_change`. Columns `replaced_train_type` and `has_plan_record` were added to the monthly processed data. Cancellation flags now respect the latest change status, so reinstated events (`cs="p"`) are no longer marked as canceled. A missing planned departure path produces a null `final_destination_station`, except at real terminal stops.
 
 - **2026-09**: Added non-scheduled stops and replacement trains to the monthly data, plus three new columns: `is_additional_stop`, `is_replacement_train` and `replaced_train_number`. Previously the processed data only contained stops from the planned timetable, so extra stops (e.g. from diversions, marked `ps="a"` by the API) and replacement trains (a different train number running instead of a scheduled one, marked `t="e"` / linked via `<ref>`) were dropped entirely. They are now kept as their own rows, with the new columns making them easy to recognize. `replaced_train_number` links a replacement train back to the train it replaced. The raw data has contained this information since collection began, so all historical monthly files were reprocessed and the new columns are present in all data from 2024-07 onwards. Note that this slightly changes delay/cancellation statistics, because replacement trains and extra stops were previously counted as (partially) cancelled.
@@ -38,15 +40,20 @@ All timestamps in the raw, parsed, and processed datasets are in German local ti
 
 ## Missing data
 
-There were some API errors between 2025-11 and 2026-07 resulting in some missing data for some hours of the day. This issue should be fixed now. The missing data per month:
+Some hours of the day are missing in the raw data (and therefore have no change/delay snapshots) due to API errors and unreliable scheduled GitHub Actions runs (see [issue #20](https://github.com/piebro/deutsche-bahn-data/issues/20)). The missing hours per month (Europe/Berlin time, counted from the raw data on Hugging Face on 2026-12-22):
 
 - 2025-11: 6 hours
 - 2026-02: 7 hours
 - 2026-03: 10 hours
 - 2026-04: 34 hours
-- 2026-05: 31 hours
+- 2026-05: 30 hours
 - 2026-06: 6 hours
-- 2026-07: 102 hours
+- 2026-07: 102 hours (mostly the night hours 23:00-04:00 between 2026-07-18 and 2026-07-25)
+- 2026-08: 5 hours
+- 2026-11: 23 hours (mostly single night hours)
+- 2026-12: 112 hours, with the largest gaps between 2026-12-01 and 2026-12-16 (up to 17 hours in a row, e.g. 2026-12-02 10:00 to 2026-12-03 02:00)
+
+All other months since 2025-11 have no missing hours. Data before 2025-11-03 is stored as one file per day and was not checked for gaps. Since 2026-12-22 the fetch workflow is additionally triggered by an external cron service, so that it no longer depends only on GitHub's schedule. The workflow also repairs missing hours of the last 10 hours on each run. Statistics for months with many missing hours can be slightly distorted.
 
 ## Using the data
 
